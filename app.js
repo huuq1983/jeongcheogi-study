@@ -6,11 +6,12 @@ const CONTACT = 'https://github.com/huuq1983/jeongcheogi-study/issues';
 const U = window.UNITS, SUBJ = ['', '소프트웨어 개발', '데이터베이스 구축', '프로그래밍 언어 활용', '정보시스템 구축관리'];
 const FREQ = ['', '가끔', '보통', '자주'];
 const cnt = {};
-const QS = window.QS.map(([u, t, c, o, e]) => { cnt[u] = (cnt[u] || 0) + 1; return {id: u + '.' + cnt[u], n: cnt[u], u, s: +u[0], t, c, o, e}; });
+const QS = window.QS.map(([u, t, c, o, e]) => { cnt[u] = (cnt[u] || 0) + 1; const id = u + '.' + cnt[u]; return {id, n: cnt[u], u, s: +u[0], t, c, o, e, w: window.WHY[id]}; });
 const Q = Object.fromEntries(QS.map(q => [q.id, q])), UN = Object.fromEntries(U.map(u => [u.id, u]));
 const app = document.getElementById('app'), $ = i => document.getElementById(i);
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const fm = s => String(s).split(/(`[^`]+`)/).map(p => /^`.+`$/.test(p) ? '<code>' + esc(p.slice(1, -1)) + '</code>' : esc(p).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')).join('');
+const expl = q => `<p>${fm(q.e)}</p>${q.w ? `<p><b>다른 보기는요?</b> ${fm(q.w)}</p>` : ''}`;
 const shuf = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
 const pd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -68,6 +69,11 @@ const stem = (q, no) => `<p class="t">${no ? `<em>${no}</em>` : ''}${fm(q.t)}</p
 const opts = (q, perm, sel, show) => perm.map((o, i) => `<button class="o${show ? o === 0 ? ' ok' : i === sel ? ' no' : '' : ''}" data-i="${i}" aria-pressed="${i === sel}"${show ? ' disabled' : ''}><i>${i + 1}</i><span>${fm(q.o[o])}</span></button>`).join('');
 const bars = f => [1, 2, 3, 4].map(s => { const [a, b] = f(s), p = b ? Math.round(a / b * 100) : 0; return `<div class="bar"><span>${s}과목 ${SUBJ[s].split(' ')[0]}</span><i style="--w:${p}%"></i><span>${b ? p + '%' : '없음'}</span></div>`; }).join('');
 
+// 용어 풀이: 단원 본문에 나온 낱말만 골라 보여 줘요
+const WORDS = window.WORDS.map(([w, d, r]) => ({w, d, r: new RegExp('(^|[^가-힣A-Za-z])(' + (r || w) + ')')}));
+const wl = L => `<dl class="wl">${L.map(x => `<div><dt>${esc(x.w)}</dt><dd>${esc(x.d)}</dd></div>`).join('')}</dl>`;
+const words = u => { const t = JSON.stringify([u.sum, u.e, u.m, u.b, u.x]), L = WORDS.filter(x => x.r.test(t)); return `<details class="words"><summary>이 단원에 나오는 기본 용어 ${L.length}개 풀이</summary><p class="s">모르는 낱말이 있으면 여기서 먼저 확인하세요. 단원에서 새로 배우는 말은 본문에서 설명해요. <a href="#words">전체 용어 보기</a></p>${wl(L)}</details>`; };
+
 let timer = 0;
 const V = {};
 V.home = () => {
@@ -106,16 +112,21 @@ ${DAYS.map((d, i) => d.w !== w ? '' : `<div class="day"><button class="bub${S.do
   $('ld').onclick = () => { let o; try { o = JSON.parse($('bk').value); if (!o || !o.done || !o.a) throw 0; } catch { $('bm').textContent = '기록 코드가 아니에요. 처음부터 끝까지 복사했는지 확인하세요.'; return; } ask('지금 기록을 지우고 붙여 넣은 기록으로 바꿀까요?', '바꾸기', () => { S = clean(o); save(); V.plan(); $('bm').textContent = '기록을 불러왔어요.'; }); };
 };
 V.theory = () => {
-  app.innerHTML = `<div class="in page"><h1>이론</h1><p>다 읽은 단원은 칸이 채워져요. "출제 자주"는 2023~2026년 기출 11회분에 나온 주요 낱말의 수를 참고해 나눈 표시예요.</p><p><input type="search" id="find" class="b" style="width:100%;max-width:420px;font-weight:400;color:inherit;justify-content:start;text-align:left" placeholder="낱말로 찾기 (예: 정규화, 스택)" aria-label="낱말로 단원 찾기"></p><div id="ul"></div></div>`;
+  app.innerHTML = `<div class="in page"><h1>이론</h1><p>다 읽은 단원은 칸이 채워져요. "출제 자주"는 2023~2026년 기출 11회분에 나온 주요 낱말의 수를 참고해 나눈 표시예요. 낱말이 낯설면 <a href="#words">기본 용어 풀이</a>를 먼저 보세요.</p><p><input type="search" id="find" class="b" style="width:100%;max-width:420px;font-weight:400;color:inherit;justify-content:start;text-align:left" placeholder="낱말로 찾기 (예: 정규화, 스택)" aria-label="낱말로 단원 찾기"></p><div id="ul"></div></div>`;
   const text = Object.fromEntries(U.map(u => [u.id, JSON.stringify([u.t, u.sum, u.e, u.m, u.b, u.x]).toLowerCase()]));
   const draw = k => { const L = U.filter(u => !k || text[u.id].includes(k)); $('ul').innerHTML = L.length ? [1, 2, 3, 4].map(s => { const x = L.filter(u => u.s === s); return x.length ? `<h2>${s}과목. ${SUBJ[s]}</h2><div class="units">${x.map(u => `<a href="#u-${u.id}"><span class="bub${S.read[u.id] ? ' on' : ''}" aria-label="${S.read[u.id] ? '읽음' : '안 읽음'}"></span><span><b>${u.id} ${esc(u.t)}</b><span class="s">${fm(u.sum)}</span></span>${freq(u)}</a>`).join('')}</div>` : ''; }).join('') : '<p>찾는 낱말이 들어 있는 단원이 없어요. 더 짧은 낱말로 찾아보세요.</p>'; };
   draw(''); $('find').oninput = e => draw(e.target.value.trim().toLowerCase());
+};
+V.words = () => {
+  app.innerHTML = `<div class="in page read" style="margin-left:auto;margin-right:auto"><h1>기본 용어 풀이</h1><p>이론을 읽다가 자주 만나는 낱말 ${WORDS.length}개를 쉬운 말로 풀었어요. 시험에 나오는 자세한 내용은 단원 본문에 있어요.</p><p><input type="search" id="fw" class="b" style="width:100%;max-width:420px;font-weight:400;color:inherit;justify-content:start;text-align:left" placeholder="낱말로 찾기 (예: 서버, 해시)" aria-label="용어 찾기"></p><div id="wd"></div></div>`;
+  const draw = k => { const L = WORDS.filter(x => (x.w + x.d).toLowerCase().includes(k)).sort((a, b) => a.w.localeCompare(b.w, 'ko')); $('wd').innerHTML = L.length ? wl(L) : '<p>찾는 낱말이 없어요. <a href="#theory">이론</a>에서도 찾아보세요.</p>'; };
+  draw(''); $('fw').oninput = e => draw(e.target.value.trim().toLowerCase());
 };
 V.u = id => {
   const u = UN[id]; if (!u) return V.theory();
   const i = U.indexOf(u), qs = QS.filter(q => q.u === id), pv = U[i - 1], nx = U[i + 1];
   app.innerHTML = `<div class="in page"><article class="read"><p class="s"><a href="#theory">이론</a> / ${u.s}과목 ${SUBJ[u.s]} / ${freq(u)}</p><h1>${u.id} ${esc(u.t)}</h1><p style="font-size:19px">${fm(u.sum)}</p>
-<div class="easy"><b>쉽게 말하면</b><p>${fm(u.e)}</p></div>${body(u)}${trap(u)}${refs(u)}
+<div class="easy"><b>쉽게 말하면</b><p>${fm(u.e)}</p></div>${words(u)}${body(u)}${trap(u)}${refs(u)}
 <div class="row"><button class="b p" id="rd" aria-pressed="${!!S.read[id]}">${S.read[id] ? '읽음 표시 지우기' : '다 읽었어요'}</button></div>
 <h2 style="margin-top:44px">단원 문제 4개</h2><div id="uq"></div>
 <div class="row" style="justify-content:space-between;margin-top:28px">${pv ? `<a class="b" href="#u-${pv.id}">이전: ${esc(pv.t)}</a>` : '<span></span>'}${nx ? `<a class="b" href="#u-${nx.id}">다음: ${esc(nx.t)}</a>` : ''}</div></article></div>`;
@@ -129,7 +140,7 @@ function card(el, q, no, after) {
   el.innerHTML = stem(q, no) + opts(q, perm, -1, false);
   el.querySelectorAll('.o').forEach(b => b.onclick = () => {
     const i = +b.dataset.i, ok = perm[i] === 0; rec(q.id, ok ? 'ok' : 'no'); save();
-    el.innerHTML = stem(q, no) + opts(q, perm, i, true) + `<div class="ex"><p class="v ${ok ? 'ok' : 'no'}" role="status">${ok ? '맞았어요' : '정답은 ' + (perm.indexOf(0) + 1) + '번이에요'}</p><p>${fm(q.e)}</p>${ok ? `<div class="row"><span class="s">어떻게 맞혔나요?</span>${[['ok', '알고 풀었어요'], ['hm', '헷갈렸어요'], ['gs', '찍었어요']].map(([r, t]) => `<button class="chip" data-r="${r}" aria-pressed="${r === 'ok'}">${t}</button>`).join('')}</div>` : '<p class="s">오답노트에 담았어요.</p>'}<p style="margin-top:10px"><a href="#u-${q.u}">${q.u} ${esc(UN[q.u].t)} 이론 보기</a></p></div>`;
+    el.innerHTML = stem(q, no) + opts(q, perm, i, true) + `<div class="ex"><p class="v ${ok ? 'ok' : 'no'}" role="status">${ok ? '맞았어요' : '정답은 ' + (perm.indexOf(0) + 1) + '번이에요'}</p>${expl(q)}${ok ? `<div class="row"><span class="s">어떻게 맞혔나요?</span>${[['ok', '알고 풀었어요'], ['hm', '헷갈렸어요'], ['gs', '찍었어요']].map(([r, t]) => `<button class="chip" data-r="${r}" aria-pressed="${r === 'ok'}">${t}</button>`).join('')}</div>` : '<p class="s">오답노트에 담았어요.</p>'}<p style="margin-top:10px"><a href="#u-${q.u}">${q.u} ${esc(UN[q.u].t)} 이론 보기</a></p></div>`;
     el.querySelectorAll('[data-r]').forEach(c => c.onclick = () => { S.a[q.id].r = c.dataset.r; save(); el.querySelectorAll('[data-r]').forEach(d => d.setAttribute('aria-pressed', d === c)); });
     after?.(ok);
   });
@@ -165,7 +176,7 @@ ${S.hist.length ? `<h2>지난 결과</h2><div class="scroll"><table><tr><th>날�
   const done = M.end, right = i => M.perm[i][M.ans[i]] === 0, sc = s => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].filter(i => right((s - 1) * 20 + i)).length;
   const T = [1, 2, 3, 4].map(sc), tot = T.reduce((a, b) => a + b), low = T.map((x, i) => x < 8 ? i + 1 + '과목' : '').filter(Boolean), pass = tot >= 48 && !low.length;
   app.innerHTML = `<div class="in page"><h1>${SETS[M.k]}${done ? ' 결과' : ''}</h1>${done ? `<div class="two"><div><p class="score">${tot * 1.25}점</p><p class="v ${pass ? 'ok' : 'no'}" style="font-size:20px;font-weight:700">${pass ? '합격이에요' : low.length ? low.join(', ') + ' 과락으로 불합격이에요' : '불합격이에요. 합격까지 ' + (48 - tot) + '문항 남았어요'}</p><p>80문항 중 ${tot}개를 맞혔어요. 아래에서 문제마다 해설을 볼 수 있어요.</p><div class="row"><a class="b p" href="#quiz-notes">오답 다시 풀기</a><button class="b" id="cl">다른 시험 풀기</button></div></div><div>${bars(s => [T[s - 1], 20])}<p class="s">과목마다 8문항(40점) 이상 맞혀야 과락이 아니에요.</p></div></div>` : ''}
-<div class="exam"><div>${M.ids.map((id, i) => (i % 20 ? '' : `<h2 style="margin-top:${i ? 40 : 0}px">${i / 20 + 1}과목. ${SUBJ[i / 20 + 1]}</h2>`) + `<div class="q" id="q${i}">${stem(Q[id], i + 1 + '.')}<div data-q="${i}">${opts(Q[id], M.perm[i], M.ans[i] ?? -1, done)}</div>${done ? `<div class="ex"><p class="v ${right(i) ? 'ok' : 'no'}">${right(i) ? '맞았어요' : (M.ans[i] === undefined ? '답을 고르지 않았어요. ' : '') + '정답은 ' + (M.perm[i].indexOf(0) + 1) + '번이에요'}</p><p>${fm(Q[id].e)}</p><p><a href="#u-${Q[id].u}">${esc(UN[Q[id].u].t)} 이론 보기</a></p></div>` : ''}</div>`).join('')}</div>
+<div class="exam"><div>${M.ids.map((id, i) => (i % 20 ? '' : `<h2 style="margin-top:${i ? 40 : 0}px">${i / 20 + 1}과목. ${SUBJ[i / 20 + 1]}</h2>`) + `<div class="q" id="q${i}">${stem(Q[id], i + 1 + '.')}<div data-q="${i}">${opts(Q[id], M.perm[i], M.ans[i] ?? -1, done)}</div>${done ? `<div class="ex"><p class="v ${right(i) ? 'ok' : 'no'}">${right(i) ? '맞았어요' : (M.ans[i] === undefined ? '답을 고르지 않았어요. ' : '') + '정답은 ' + (M.perm[i].indexOf(0) + 1) + '번이에요'}</p>${expl(Q[id])}<p><a href="#u-${Q[id].u}">${esc(UN[Q[id].u].t)} 이론 보기</a></p></div>` : ''}</div>`).join('')}</div>
 <aside class="omr sheet" id="sheet"><header>답안지<span id="clk" role="timer">${done ? tot + ' / 80' : mm(M.left)}</span></header>${done ? '' : '<button class="b p" id="sb" style="width:100%">제출하고 채점하기</button>'}<p class="s" id="lf"></p>
 ${[0, 1, 2, 3].map(s => `<h3>${s + 1}과목</h3>` + Array.from({length: 20}, (_, j) => { const i = s * 20 + j; return `<div class="ln${done ? right(i) ? ' ok' : ' no' : ''}" data-l="${i}"><a href="#mock" data-go="${i}">${i + 1}</a>${[0, 1, 2, 3].map(k => `<button data-m="${k}" class="${M.ans[i] === k ? 'on' : ''}" aria-label="${i + 1}번 답 ${k + 1}"${done ? ' disabled' : ''}><i>${k + 1}</i></button>`).join('')}</div>`; }).join('')).join('')}</aside></div><button class="b p" id="osheet">답안지</button></div>`;
   $('osheet').onclick = () => { const o = $('sheet').classList.toggle('open'); $('osheet').textContent = o ? '닫기' : '답안지'; };
@@ -189,7 +200,7 @@ V.notes = f => {
   const N = {no: '틀렸어요', gs: '찍었어요', hm: '헷갈렸어요'}, all = QS.filter(q => N[S.a[q.id]?.r]), L = all.filter(q => !f || S.a[q.id].r === f);
   app.innerHTML = `<div class="in page quiz"><h1>오답노트</h1><p>틀린 문제뿐 아니라 찍어서 맞힌 문제와 헷갈린 문제도 모아요. 다시 풀어 맞히고 "알고 풀었어요"로 남기면 여기서 빠져요.</p>
 <div class="wk">${[['', '전체'], ...Object.entries(N)].map(([k, t]) => `<button class="chip" data-f="${k}" aria-pressed="${(f || '') === k}">${t} ${k ? all.filter(q => S.a[q.id].r === k).length : all.length}</button>`).join('')}</div>
-${all.length ? '<a class="b p" href="#quiz-notes">오답만 섞어서 다시 풀기</a>' : ''}<div style="margin-top:20px">${L.length ? L.map(q => `<div class="q">${stem(q, N[S.a[q.id].r])}<details><summary>정답과 해설 보기</summary><div class="ex"><p class="v ok">${fm(q.o[0])}</p><p>${fm(q.e)}</p><a href="#u-${q.u}">${q.u} ${esc(UN[q.u].t)} 이론 보기</a></div></details></div>`).join('') : `<p>${all.length ? '이 분류에는 문제가 없어요.' : '아직 모인 문제가 없어요. 퀴즈를 풀면 여기에 쌓여요.'}</p>${all.length ? '' : '<a class="b p" href="#quiz">랜덤 퀴즈 풀기</a>'}`}</div></div>`;
+${all.length ? '<a class="b p" href="#quiz-notes">오답만 섞어서 다시 풀기</a>' : ''}<div style="margin-top:20px">${L.length ? L.map(q => `<div class="q">${stem(q, N[S.a[q.id].r])}<details><summary>정답과 해설 보기</summary><div class="ex"><p class="v ok">${fm(q.o[0])}</p>${expl(q)}<a href="#u-${q.u}">${q.u} ${esc(UN[q.u].t)} 이론 보기</a></div></details></div>`).join('') : `<p>${all.length ? '이 분류에는 문제가 없어요.' : '아직 모인 문제가 없어요. 퀴즈를 풀면 여기에 쌓여요.'}</p>${all.length ? '' : '<a class="b p" href="#quiz">랜덤 퀴즈 풀기</a>'}`}</div></div>`;
   app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => V.notes(b.dataset.f));
 };
 V.cram = s => {
@@ -204,7 +215,7 @@ V.about = () => {
 <h3>틀린 내용이 있을 수 있어요</h3><p>합격을 보장하지 않아요. 시험 일정과 출제기준은 반드시 큐넷에서 확인하세요.</p></article></div>`;
   $('rs').onclick = () => ask('이 브라우저의 학습 기록을 모두 지울까요? 되돌릴 수 없어요.', '지우기', () => { S = clean({}); save(); $('rm').textContent = '기록을 지웠어요.'; });
 };
-const TT = {home: '', plan: '6주 계획', theory: '이론', quiz: '랜덤 퀴즈', mock: '모의고사', notes: '오답노트', cram: '시험 직전 정리', about: '출처와 이용 안내'};
+const TT = {home: '', plan: '6주 계획', theory: '이론', quiz: '랜덤 퀴즈', mock: '모의고사', notes: '오답노트', cram: '시험 직전 정리', about: '출처와 이용 안내', words: '기본 용어 풀이'};
 function route(first) {
   clearInterval(timer);
   const m = /^#([a-z]+)(?:-(.+))?$/.exec(location.hash) || [], v = Object.hasOwn(V, m[1] || '') ? m[1] : 'home';
