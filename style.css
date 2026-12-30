@@ -129,3 +129,6 @@ html{scroll-padding-top:110px}.q{scroll-margin-top:110px}
 }
 @media(max-width:460px){.key{padding:14px 12px 4px}th,td{padding:7px 8px;font-size:14px}.weeks{gap:3px}.omr{padding-right:8px}.omr header{margin-right:-8px}.bub{width:28px}.bar{grid-template-columns:8.6em minmax(0,1fr) 3em}.day{gap:12px}.units a{gap:8px}}
 @media (max-width:600px){.wl div{grid-template-columns:minmax(0,1fr);gap:0}}
+.ab{font-size:.86em;color:var(--sub);font-weight:400}
+.kw{margin:14px 0;padding-top:12px;border-top:1px solid var(--line)}
+.q>.words{margin:0 0 14px}

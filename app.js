@@ -11,7 +11,7 @@ const Q = Object.fromEntries(QS.map(q => [q.id, q])), UN = Object.fromEntries(U.
 const app = document.getElementById('app'), $ = i => document.getElementById(i);
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const fm = s => String(s).split(/(`[^`]+`)/).map(p => /^`.+`$/.test(p) ? '<code>' + esc(p.slice(1, -1)) + '</code>' : esc(p).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')).join('');
-const expl = q => `<p>${fm(q.e)}</p>${q.w ? `<p><b>다른 보기는요?</b> ${fm(q.w)}</p>` : ''}`;
+const expl = q => `<p>${fm(q.e)}</p>${q.w ? `<p><b>다른 보기는요?</b> ${fm(q.w)}</p>` : ''}${kw(q)}`;
 const shuf = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
 const pd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -60,9 +60,10 @@ const trap = u => `<div class="trap"><b class="h">시험에서 헷갈리는 점<
 const body = u => {
   if (!u.m) return u.b.map(block).join('');
   const k = u.m.findIndex(b => b[0] === 'q'), main = k < 0 ? u.m : u.m.slice(0, k), qs = k < 0 ? [] : u.m.slice(k);
-  return `<nav class="toc" aria-label="이 단원의 차례"><b>이 단원의 차례</b><ol>${main.map((b, i) => b[0] === 's' ? `<li><a href="#u-${u.id}" data-to="s${i}">${fm(b[1])}</a></li>` : '').join('')}<li><a href="#u-${u.id}" data-to="key">핵심 정리</a></li></ol></nav>${main.map(block).join('')}
+  return `<nav class="toc" aria-label="이 단원의 차례"><b>이 단원의 차례</b><ol>${main.map((b, i) => b[0] === 's' ? `<li><a href="#u-${u.id}" data-to="s${i}">${fm(b[1])}</a></li>` : '').join('')}<li><a href="#u-${u.id}" data-to="key">핵심 정리</a></li>${abs(UT(u), u.id).length ? `<li><a href="#u-${u.id}" data-to="abl">영어 약어 풀이</a></li>` : ''}</ol></nav>${main.map(block).join('')}
 ${qs.length ? `<h2 class="sec">스스로 확인해 보기</h2><p class="s">답을 먼저 말해 본 다음 눌러서 확인하세요.</p>${qs.map(block).join('')}` : ''}<section class="key" id="key"><h2>핵심 정리</h2><p class="s">위에서 읽은 내용을 시험 직전에 다시 볼 수 있게 모았어요.</p>${u.b.map(b => block(b)).join('')}</section>`;
 };
+const UT = u => JSON.stringify([u.t, u.sum, u.e, u.m, u.b, u.x]);
 const refs = u => u.r?.length ? `<div class="refs"><b>더 읽을 곳</b><ul>${u.r.map(([t, h]) => `<li><a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul></div>` : '';
 const freq = u => `<span class="f f${u.f}">출제 ${FREQ[u.f]}</span>`;
 const stem = (q, no) => `<p class="t">${no ? `<em>${no}</em>` : ''}${fm(q.t)}</p>${q.c ? `<pre>${esc(q.c)}</pre>` : ''}`;
@@ -73,6 +74,37 @@ const bars = f => [1, 2, 3, 4].map(s => { const [a, b] = f(s), p = b ? Math.roun
 const WORDS = window.WORDS.map(([w, d, r]) => ({w, d, r: new RegExp('(^|[^가-힣A-Za-z])(' + (r || w) + ')')}));
 const wl = L => `<dl class="wl">${L.map(x => `<div><dt>${esc(x.w)}</dt><dd>${esc(x.d)}</dd></div>`).join('')}</dl>`;
 const words = u => { const t = JSON.stringify([u.sum, u.e, u.m, u.b, u.x]), L = WORDS.filter(x => x.r.test(t)); return `<details class="words"><summary>이 단원에 나오는 기본 용어 ${L.length}개 풀이</summary><p class="s">모르는 낱말이 있으면 여기서 먼저 확인하세요. 단원에서 새로 배우는 말은 본문에서 설명해요. <a href="#words">전체 용어 보기</a></p>${wl(L)}</details>`; };
+
+// 문제에 나온 약어와 용어: 문제마다 따로 나오므로 그 문제만 보고도 뜻을 알 수 있게 모두 풀어 줘요
+const inU = (p, u) => !p || p.split(' ').some(x => x.endsWith('-') ? u.startsWith(x) : x === u);
+const AB = window.ABBR.map(([k, f, d, u]) => ({k, f, d, u, r: new RegExp('(?<![A-Za-z0-9])' + k.replace(/[/]/g, '\\/') + '(?![A-Za-z0-9])')}));
+const TM = window.TERMS.map(([w, d, r, u]) => ({w, d, u, r: new RegExp(/^[가-힣A-Z]/.test(r || w) ? '(^|[^가-힣A-Za-z])(' + (r || w.replace(/\(.*/, '')) + ')' : r || w)}));
+const EASY = new Set(['프로그램', '소프트웨어', '시스템', '데이터', '코드']);
+const abs = (t, u) => AB.filter(a => inU(a.u, u) && a.r.test(t)).map(a => ({w: a.k, d: a.f + '. ' + a.d + (/[요.]$/.test(a.d) ? '' : (a.d.charCodeAt(a.d.length - 1) - 44032) % 28 ? '이에요.' : '예요.')}));
+const terms = (t, u) => {
+  const L = [...abs(t, u), ...TM.filter(x => inU(x.u, u) && x.r.test(t))], has = new Set(L.map(x => x.w.replace(/\(.*/, '')));
+  return [...L, ...WORDS.filter(x => !EASY.has(x.w) && !has.has(x.w) && x.r.test(t))];
+};
+const kw = q => { const L = terms([q.t, q.c, ...q.o, q.e, q.w].join('"'), q.u); return L.length ? `<div class="kw"><b>이 문제에 나온 말</b>${wl(L)}</div>` : ''; };
+const hint = q => { const L = terms(q.t + '"' + q.c, q.u); return L.length ? `<details class="words"><summary>문제에 나온 말 뜻 먼저 보기 <span class="s">(힌트가 될 수 있어요)</span></summary>${wl(L)}</details>` : ''; };
+// 이론: 약어가 처음 나온 자리에 풀네임을 붙이고, 끝에 모아서 한 번 더 보여 줘요
+const abl = L => L.length ? `<section class="abl" id="abl"><h2 class="sec">영어 약어 풀이 ${L.length}개</h2>${wl(L)}</section>` : '';
+const letters = t => t.toLowerCase().replace(/[^a-z0-9]/g, '');
+const expand = (root, us) => {
+  const w = document.createTreeWalker(root, 4, n => n.parentElement.closest('h1,h2,h3,pre,code,.toc,.words,.refs,.abl,.ab,#uq,button,a.b') ? 2 : 1), N = [];
+  while (w.nextNode()) N.push(w.currentNode);
+  AB.filter(a => us.some(u => inU(a.u, u))).sort((a, b) => b.k.length - a.k.length).forEach(a => {
+    const re = new RegExp('(?<![A-Za-z0-9/가-힣-])' + a.k.replace(/[/]/g, '\\/') + '(?![A-Za-z0-9/])');
+    for (let i = 0; i < N.length; i++) {
+      const m = re.exec(N[i].data); if (!m) continue;
+      const near = letters(N[i].parentElement.closest('tr,li,p,summary,div').textContent);
+      if (near.includes(letters(a.f.split(/[ ,]+/).slice(0, 2).join('')))) return;
+      const end = m.index + m[0].length, tail = N[i].splitText(end), s = document.createElement('small');
+      s.className = 'ab'; s.textContent = /\($/.test(N[i].data.slice(0, m.index)) || /^\)/.test(tail.data) ? ', ' + a.f : '(' + a.f + ')';
+      tail.before(s); N.splice(i + 1, 0, tail); return;
+    }
+  });
+};
 
 let timer = 0;
 const V = {};
@@ -118,18 +150,20 @@ V.theory = () => {
   draw(''); $('find').oninput = e => draw(e.target.value.trim().toLowerCase());
 };
 V.words = () => {
-  app.innerHTML = `<div class="in page read" style="margin-left:auto;margin-right:auto"><h1>기본 용어 풀이</h1><p>이론을 읽다가 자주 만나는 낱말 ${WORDS.length}개를 쉬운 말로 풀었어요. 시험에 나오는 자세한 내용은 단원 본문에 있어요.</p><p><input type="search" id="fw" class="b" style="width:100%;max-width:420px;font-weight:400;color:inherit;justify-content:start;text-align:left" placeholder="낱말로 찾기 (예: 서버, 해시)" aria-label="용어 찾기"></p><div id="wd"></div></div>`;
-  const draw = k => { const L = WORDS.filter(x => (x.w + x.d).toLowerCase().includes(k)).sort((a, b) => a.w.localeCompare(b.w, 'ko')); $('wd').innerHTML = L.length ? wl(L) : '<p>찾는 낱말이 없어요. <a href="#theory">이론</a>에서도 찾아보세요.</p>'; };
+  app.innerHTML = `<div class="in page read" style="margin-left:auto;margin-right:auto"><h1>기본 용어 풀이</h1><p>자주 만나는 낱말 ${WORDS.length}개, 시험 용어 ${TM.length}개, 영어 약어 ${AB.length}개를 쉬운 말로 풀었어요. 시험에 나오는 자세한 내용은 단원 본문에 있어요.</p><p><input type="search" id="fw" class="b" style="width:100%;max-width:420px;font-weight:400;color:inherit;justify-content:start;text-align:left" placeholder="낱말로 찾기 (예: 서버, 해시)" aria-label="용어 찾기"></p><div id="wd"></div></div>`;
+  const G = [['기본 낱말', WORDS], ['시험 용어', TM], ['영어 약어', abs(AB.map(a => a.k).join(' '), '').concat(AB.filter(a => a.u).map(a => ({w: a.k, d: a.f + '. ' + a.d})))]];
+  const draw = k => { const H = G.map(([t, A]) => { const L = A.filter(x => (x.w + ' ' + x.d).toLowerCase().includes(k)).sort((a, b) => a.w.localeCompare(b.w, 'ko')); return L.length ? `<h2>${t} ${L.length}개</h2>${wl(L)}` : ''; }).join(''); $('wd').innerHTML = H || ( '<p>찾는 낱말이 없어요. <a href="#theory">이론</a>에서도 찾아보세요.</p>'); };
   draw(''); $('fw').oninput = e => draw(e.target.value.trim().toLowerCase());
 };
 V.u = id => {
   const u = UN[id]; if (!u) return V.theory();
   const i = U.indexOf(u), qs = QS.filter(q => q.u === id), pv = U[i - 1], nx = U[i + 1];
   app.innerHTML = `<div class="in page"><article class="read"><p class="s"><a href="#theory">이론</a> / ${u.s}과목 ${SUBJ[u.s]} / ${freq(u)}</p><h1>${u.id} ${esc(u.t)}</h1><p style="font-size:19px">${fm(u.sum)}</p>
-<div class="easy"><b>쉽게 말하면</b><p>${fm(u.e)}</p></div>${words(u)}${body(u)}${trap(u)}${refs(u)}
+<div class="easy"><b>쉽게 말하면</b><p>${fm(u.e)}</p></div>${words(u)}${body(u)}${trap(u)}${refs(u)}${abl(abs(UT(u), id))}
 <div class="row"><button class="b p" id="rd" aria-pressed="${!!S.read[id]}">${S.read[id] ? '읽음 표시 지우기' : '다 읽었어요'}</button></div>
 <h2 style="margin-top:44px">단원 문제 4개</h2><div id="uq"></div>
 <div class="row" style="justify-content:space-between;margin-top:28px">${pv ? `<a class="b" href="#u-${pv.id}">이전: ${esc(pv.t)}</a>` : '<span></span>'}${nx ? `<a class="b" href="#u-${nx.id}">다음: ${esc(nx.t)}</a>` : ''}</div></article></div>`;
+  expand(app.querySelector('article'), [id]);
   $('rd').onclick = () => { S.read[id] ? delete S.read[id] : S.read[id] = 1; save(); $('rd').textContent = S.read[id] ? '읽음 표시 지우기' : '다 읽었어요'; $('rd').setAttribute('aria-pressed', !!S.read[id]); };
   app.querySelectorAll('[data-to]').forEach(a => a.onclick = e => { e.preventDefault(); $(a.dataset.to).scrollIntoView(); });
   qs.forEach((q, k) => { const el = document.createElement('div'); el.className = 'q'; $('uq').append(el); card(el, q, k + 1 + '번'); });
@@ -137,7 +171,7 @@ V.u = id => {
 // 한 문제: 고르면 바로 채점하고, 맞혔을 때는 얼마나 알고 풀었는지 남겨요
 function card(el, q, no, after) {
   const perm = shuf([0, 1, 2, 3]);
-  el.innerHTML = stem(q, no) + opts(q, perm, -1, false);
+  el.innerHTML = stem(q, no) + hint(q) + opts(q, perm, -1, false);
   el.querySelectorAll('.o').forEach(b => b.onclick = () => {
     const i = +b.dataset.i, ok = perm[i] === 0; rec(q.id, ok ? 'ok' : 'no'); save();
     el.innerHTML = stem(q, no) + opts(q, perm, i, true) + `<div class="ex"><p class="v ${ok ? 'ok' : 'no'}" role="status">${ok ? '맞았어요' : '정답은 ' + (perm.indexOf(0) + 1) + '번이에요'}</p>${expl(q)}${ok ? `<div class="row"><span class="s">어떻게 맞혔나요?</span>${[['ok', '알고 풀었어요'], ['hm', '헷갈렸어요'], ['gs', '찍었어요']].map(([r, t]) => `<button class="chip" data-r="${r}" aria-pressed="${r === 'ok'}">${t}</button>`).join('')}</div>` : '<p class="s">오답노트에 담았어요.</p>'}<p style="margin-top:10px"><a href="#u-${q.u}">${q.u} ${esc(UN[q.u].t)} 이론 보기</a></p></div>`;
@@ -204,7 +238,9 @@ ${all.length ? '<a class="b p" href="#quiz-notes">오답만 섞어서 다시 풀
   app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => V.notes(b.dataset.f));
 };
 V.cram = s => {
-  app.innerHTML = `<div class="in page read" style="margin-left:auto;margin-right:auto"><h1>시험 직전 정리</h1><p>단원마다 한 줄 요약과 자주 틀리는 점만 모았어요.</p><div class="wk">${['전체', '1과목', '2과목', '3과목', '4과목'].map((t, i) => `<a class="chip" style="text-decoration:none;line-height:30px${(+s || 0) === i ? '' : ';color:inherit'}" href="#cram${i ? '-' + i : ''}" aria-pressed="${(+s || 0) === i}">${t}</a>`).join('')}</div>${U.filter(u => !+s || u.s === +s).map(u => `<h3><a href="#u-${u.id}">${u.id} ${esc(u.t)}</a></h3><p>${fm(u.sum)}</p><ul>${u.x.map(x => `<li>${fm(x)}</li>`).join('')}</ul>`).join('')}</div>`;
+  const L = U.filter(u => !+s || u.s === +s), seen = new Set(), CL = L.flatMap(u => abs(JSON.stringify([u.sum, u.x]), u.id)).filter(x => !seen.has(x.w + x.d) && seen.add(x.w + x.d)).sort((a, b) => a.w.localeCompare(b.w));
+  app.innerHTML = `<div class="in page read" style="margin-left:auto;margin-right:auto"><h1>시험 직전 정리</h1><p>단원마다 한 줄 요약과 자주 틀리는 점만 모았어요.</p><div class="wk">${['전체', '1과목', '2과목', '3과목', '4과목'].map((t, i) => `<a class="chip" style="text-decoration:none;line-height:30px${(+s || 0) === i ? '' : ';color:inherit'}" href="#cram${i ? '-' + i : ''}" aria-pressed="${(+s || 0) === i}">${t}</a>`).join('')}</div>${U.filter(u => !+s || u.s === +s).map(u => `<h3><a href="#u-${u.id}">${u.id} ${esc(u.t)}</a></h3><p>${fm(u.sum)}</p><ul>${u.x.map(x => `<li>${fm(x)}</li>`).join('')}</ul>`).join('')}${abl(CL)}</div>`;
+  expand(app, L.map(u => u.id));
 };
 V.about = () => {
   app.innerHTML = `<div class="in page"><article class="read"><h1>출처와 이용 안내</h1>
