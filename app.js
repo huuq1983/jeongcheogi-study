@@ -1,7 +1,7 @@
 // 정보처리기사 필기6주완성 정처기랩: 서버 없이 동작해요. 기록은 이 브라우저의 localStorage에만 남아요.
 {
 // 문의처: 삭제·수정 요청을 받을 이메일이나 주소를 여기에 적으세요. https로 시작하면 링크로, 비워 두면 "준비 중"으로 보여요.
-const CONTACT = 'https://github.com/huuq1983/jeongcheogi-study/issues';
+const CONTACT = 'https://docs.google.com/forms/d/e/1FAIpQLSfXEPfFISLDy8AOEBQzgUBv45pSthUQLcS8sQ6rkcjVDrK91Q/viewform';
 
 const U = window.UNITS, SUBJ = ['', '소프트웨어 개발', '데이터베이스 구축', '프로그래밍 언어 활용', '정보시스템 구축관리'];
 const FREQ = ['', '가끔', '보통', '자주'];
@@ -247,8 +247,8 @@ V.about = () => {
 <h3>무엇을 바탕으로 만들었나요</h3><ul><li><b>범위</b>: 한국산업인력공단이 <a href="https://www.q-net.or.kr">큐넷</a>에 공개한 정보처리기사 필기 출제기준(2027.1.1 ~ 2029.12.31)</li><li><b>출제 경향</b>: 2023~2026년 필기 기출 11회분에서 어떤 개념이 자주 나왔는지만 세어 참고했어요. 기출문제의 원문은 싣지 않았어요.</li><li><b>이론과 문제</b>: 널리 알려진 컴퓨터 지식을 바탕으로 AI(Claude)의 도움을 받아 새로 썼어요. 특정 교재나 사이트의 글을 옮기지 않았어요. 사실을 확인할 때 본 공식 문서와 공개 자료는 단원마다 "더 읽을 곳"에 적었어요.</li><li><b>화면 구성</b>: <a href="https://sqldyangpa.com/">SQLD양파</a>의 학습 흐름(계획, 이론, 퀴즈, 모의고사)을 참고했어요. 글, 그림, 문제는 가져오지 않았어요.</li><li><b>글꼴</b>: IBM Plex Sans KR, 로고는 Jua(모두 SIL Open Font License)</li></ul>
 <h3>학습용으로만 운영해요</h3><p>개인의 공부를 돕기 위한 무료 사이트예요. 광고, 판매, 후원, 유료 회원제 같은 수익 활동을 하지 않아요. 한국산업인력공단과 출판사, 위에 적은 사이트와는 관련이 없어요.</p>
 <h3>이 사이트의 내용을 써도 되나요</h3><p>네, 아래 두 가지를 지키면 허락을 따로 받지 않아도 복사하고, 나누고, 고쳐 쓸 수 있어요. 이 조건의 이름은 <a rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/deed.ko">CC BY-NC 4.0</a>(저작자 표시-비영리)이에요.</p><ul><li><b>출처를 밝혀 주세요</b>: "정처기랩"이라는 이름, 이 사이트 주소, CC BY-NC 4.0 링크를 적고, 고친 곳이 있으면 고쳤다고 알려 주세요.</li><li><b>돈을 버는 데 쓰지 마세요</b>: 유료 강의, 판매용 책, 광고 수익을 얻는 글에는 쓸 수 없어요.</li></ul><p>이 조건은 정처기랩이 새로 만든 이론, 문제, 해설, 화면에만 적용돼요. 큐넷의 출제기준, 글꼴, "더 읽을 곳"에 연결한 자료는 각 권리자의 조건을 따라야 해요.</p>
-<h3>삭제·수정 요청</h3><p>권리를 침해했다고 생각되는 내용이나 틀린 내용을 알려 주시면, 확인하는 동안 해당 내용을 먼저 내리고 고치거나 삭제할게요. 어느 화면의 어떤 내용인지와 그 까닭을 함께 적어 주세요.</p><p><b>문의처</b>: ${/^https:/.test(CONTACT) ? `<a href="${esc(CONTACT)}">GitHub Issues에 글 남기기</a> (GitHub 계정이 필요하고, 남긴 글은 누구나 볼 수 있어요.)` : CONTACT ? esc(CONTACT) : '준비 중이에요.'}</p>
-<h3>개인정보</h3><p>회원 가입이 없고 서버로 보내는 기록도 없어요. 학습 기록은 지금 쓰는 브라우저에만 저장돼요. 글꼴은 Google Fonts에서 불러와요.</p><div class="row"><button class="b" id="rs">내 학습 기록 지우기</button><span class="s" id="rm" role="status"></span></div>
+<h3>삭제·수정 요청</h3><p>권리를 침해했다고 생각되는 내용이나 틀린 내용을 알려 주시면, 확인하는 동안 해당 내용을 먼저 내리고 고치거나 삭제할게요. 어느 화면의 어떤 내용인지와 그 까닭을 함께 적어 주세요.</p><p><b>문의처</b>: ${/^https:/.test(CONTACT) ? `<a href="${esc(CONTACT)}" target="_blank" rel="noopener">문의하기 설문지 열기</a> (로그인하지 않아도 되고, 남긴 글은 공개되지 않아요.)` : CONTACT ? esc(CONTACT) : '준비 중이에요.'}</p>
+<h3>개인정보</h3><p>회원 가입이 없고 서버로 보내는 학습 기록도 없어요. 학습 기록은 지금 쓰는 브라우저에만 저장돼요. 글꼴은 Google Fonts에서 불러와요. 문의하기에 적은 내용은 Google 설문지에 저장되고, 운영자가 AI의 요약 도움을 받아 확인해요. 이메일은 답장을 원할 때만 적으면 되고, 답장에만 써요.</p><div class="row"><button class="b" id="rs">내 학습 기록 지우기</button><span class="s" id="rm" role="status"></span></div>
 <h3>틀린 내용이 있을 수 있어요</h3><p>합격을 보장하지 않아요. 시험 일정과 출제기준은 반드시 큐넷에서 확인하세요.</p></article></div>`;
   $('rs').onclick = () => ask('이 브라우저의 학습 기록을 모두 지울까요? 되돌릴 수 없어요.', '지우기', () => { S = clean({}); save(); $('rm').textContent = '기록을 지웠어요.'; });
 };
