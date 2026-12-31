@@ -169,7 +169,7 @@ V.home = () => {
 <a href="#mock"><b>모의고사</b>80문항 120분. 과락까지 따져 합격 여부를 알려 줘요.</a></div>
 <div class="two"><section><h2>내 학습 현황</h2><dl class="st"><div><dt>읽은 단원</dt><dd>${Object.keys(S.read).length}<small> / 40</small></dd></div><div><dt>푼 횟수</dt><dd>${tn}</dd></div><div><dt>정답률</dt><dd>${tn ? Math.round(tk / tn * 100) + '<small>%</small>' : '-'}</dd></div></dl>
 ${bars(s => QS.filter(q => q.s === s && S.a[q.id]).reduce(([a, b], q) => [a + S.a[q.id].ok, b + S.a[q.id].n], [0, 0]))}
-<p class="tip">막대는 과목별 정답률이에요.${canSave ? ' 기록은 이 브라우저에만 저장돼요.' : ''}</p>${canSave ? '' : '<p class="warn">이 브라우저에서는 기록을 저장할 수 없어요.</p>'}</section>
+<p class="warn" style="margin-top:18px">막대는 과목별 정답률이에요.${canSave ? ' 기록은 이 브라우저에만 저장돼요.' : ''}</p>${canSave ? '' : '<p class="warn">이 브라우저에서는 기록을 저장할 수 없어요.</p>'}</section>
 <section><h2>시험 정보</h2><table><tr><th>문제</th><td>4과목 80문항, 네 개 중 하나 고르기</td></tr><tr><th>시간</th><td>120분</td></tr><tr><th>합격</th><td>평균 60점 이상(48문항)</td></tr><tr><th>과락</th><td>한 과목이라도 40점 미만(20문항 중 7개 이하)</td></tr></table>
 <table><tr><th>2027년</th><th>필기 접수</th><th>필기 시험</th></tr><tr><td>1회</td><td>1.18 ~ 1.21</td><td>2.12 ~ 3.2</td></tr><tr><td>2회</td><td>4.12 ~ 4.15</td><td>5.7 ~ 5.26</td></tr><tr><td>3회</td><td>7.20 ~ 7.23</td><td>8.13 ~ 9.1</td></tr></table><p class="warn">일정은 바뀔 수 있어요. 접수하기 전에 <a href="https://www.q-net.or.kr">큐넷</a>에서 확인하세요.</p></section></div></div>`;
   onPick(V.home); calendar();
