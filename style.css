@@ -1,4 +1,4 @@
-:root{color-scheme:light;--bg:#fcf8f0;--ink:#2e251c;--sub:#6f6252;--main:#7a5230;--fill:#6b4729;--pale:#f3e9d8;--line:#dccbb0;--card:#fffdf8;--mark:#6b4729;--ring:#b8793f;--half:#dcb88a;--tip:#2b5f75;--ok:#2f6646;--okb:#e6efdf;--no:#a03d22;--nob:#f9e4d6}
+:root{color-scheme:light;--bg:#fcf8f0;--ink:#2e251c;--sub:#6f6252;--main:#7a5230;--fill:#6b4729;--pale:#f3e9d8;--line:#dccbb0;--card:#fffdf8;--mark:#6b4729;--ring:#b8793f;--half:#dcb88a;--tip:#2b5f75;--na:#5c5a57;--nab:#e4e3e1;--nal:#aaa7a3;--ok:#2f6646;--okb:#e6efdf;--no:#a03d22;--nob:#f9e4d6}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-padding-top:80px}
@@ -115,14 +115,16 @@ code{font-family:Consolas,"D2Coding",Menlo,monospace;background:var(--pale);padd
 .exam{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:40px;align-items:start}
 .sheet{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow-y:auto;padding-bottom:16px}
 .sheet header{position:sticky;top:0;z-index:2}
-.sheet{padding-left:14px}.sheet::before{display:none}.sheet header{margin-left:-14px}
-.sheet section{padding:8px 0 10px;border-top:1px solid var(--line)}
+.sheet::before{display:none}.sheet section{position:relative;background:var(--pale);padding:8px 8px 10px;margin-top:6px}
+.sheet section::before{content:"";position:absolute;left:-19px;top:6px;bottom:4px;width:9px;background:repeating-linear-gradient(var(--mark) 0 5px,transparent 5px 24px)}
 .sheet h3{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:0 0 6px;color:var(--main)}.sheet h3 span{font-weight:500;color:var(--sub);white-space:nowrap}
 .cells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-.cells button{display:flex;justify-content:space-between;align-items:center;height:28px;padding:0 7px;border:1.2px solid var(--line);border-radius:8px;background:var(--card);font-variant-numeric:tabular-nums}
-.cells small{font-size:12px}.cells b{font-size:15px;color:var(--sub);font-weight:500}.cells button:hover{border-color:var(--main)}
+.cells button{display:flex;justify-content:space-between;align-items:center;height:28px;padding:0 6px;border:1.5px solid var(--main);border-radius:8px;color:var(--main);background:var(--card);font-variant-numeric:tabular-nums}
+.cells small{font-size:12px}.cells b{font-size:15px;font-weight:500}.cells button:hover{box-shadow:0 0 0 2px var(--ring)}
 .cells .on{background:var(--fill);border-color:var(--fill)}.cells .on *{color:#fff}.cells .on b,.cells .ok b,.cells .no b{font-weight:700}
 .cells .ok{background:var(--okb);border-color:var(--ok)}.cells .ok *{color:var(--ok)}.cells .no{background:var(--nob);border-color:var(--no)}.cells .no *{color:var(--no)}
+.cells .na{background:var(--nab);border-color:var(--nal)}.cells .na *{color:var(--na)}.v.na{color:var(--na)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px}.lg i{display:inline-block;width:14px;height:14px;border-radius:4px;border:1.5px solid;vertical-align:-2px;margin-right:5px}.lg .ok{background:var(--okb);color:var(--ok)}.lg .no{background:var(--nob);color:var(--no)}.lg .na{background:var(--nab);color:var(--nal)}
 #osheet{display:none}
 .score{font-size:52px;font-weight:700;line-height:1.1}
 dialog{border:2px solid var(--main);border-radius:8px;background:var(--card);color:var(--ink);padding:24px;max-width:420px;width:calc(100% - 32px)}

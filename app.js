@@ -288,16 +288,16 @@ ${S.hist.length ? `<h2>지난 결과</h2><div class="scroll"><table><tr><th>날�
   const done = M.end, right = i => M.perm[i][M.ans[i]] === 0, sc = s => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].filter(i => right((s - 1) * 20 + i)).length;
   const T = [1, 2, 3, 4].map(sc), tot = T.reduce((a, b) => a + b), low = T.map((x, i) => x < 8 ? i + 1 + '과목' : '').filter(Boolean), pass = tot >= 48 && !low.length;
   app.innerHTML = `<div class="in page pg"><h1>${SETS[M.k]}${done ? ' 결과' : ''}</h1>${done ? `<div class="two"><div><p class="score">${tot * 1.25}점</p><p class="v ${pass ? 'ok' : 'no'}" style="font-size:20px;font-weight:700">${pass ? '합격이에요' : low.length ? low.join(', ') + ' 과락으로 불합격이에요' : '불합격이에요. 합격까지 ' + (48 - tot) + '문항 남았어요'}</p><p>80문항 중 ${tot}개를 맞혔어요. 아래에서 문제마다 해설을 볼 수 있어요.</p><div class="row"><a class="b p" href="#quiz-notes">오답 다시 풀기</a><button class="b" id="cl">다른 시험 풀기</button></div></div><div>${bars(s => [T[s - 1], 20])}<p class="s">과목마다 8문항(40점) 이상 맞혀야 과락이 아니에요.</p></div></div>` : ''}
-<div class="exam"><div>${M.ids.map((id, i) => (i % 20 ? '' : `<h2 style="margin-top:${i ? 40 : 0}px">${i / 20 + 1}과목. ${SUBJ[i / 20 + 1]}</h2>`) + `<div class="q" id="q${i}">${stem(Q[id], i + 1 + '.')}<div data-q="${i}">${opts(Q[id], M.perm[i], M.ans[i] ?? -1, done)}</div>${done ? `<div class="ex"><p class="v ${right(i) ? 'ok' : 'no'}">${right(i) ? '맞았어요' : (M.ans[i] === undefined ? '답을 고르지 않았어요. ' : '') + '정답은 ' + (M.perm[i].indexOf(0) + 1) + '번이에요'}</p>${expl(Q[id])}<p><a href="#u-${Q[id].u}">${esc(UN[Q[id].u].t)} 이론 보기</a></p></div>` : ''}</div>`).join('')}</div>
-<aside class="omr sheet" id="sheet"><header>답안지<span id="clk" role="timer">${done ? tot + ' / 80' : mm(M.left)}</span></header>${done ? '' : '<button class="b p" id="sb" style="width:100%">제출하고 채점하기</button>'}<p class="s" id="lf"></p>
+<div class="exam"><div>${M.ids.map((id, i) => (i % 20 ? '' : `<h2 style="margin-top:${i ? 40 : 0}px">${i / 20 + 1}과목. ${SUBJ[i / 20 + 1]}</h2>`) + `<div class="q" id="q${i}">${stem(Q[id], i + 1 + '.')}<div data-q="${i}">${opts(Q[id], M.perm[i], M.ans[i] ?? -1, done)}</div>${done ? `<div class="ex"><p class="v ${right(i) ? 'ok' : M.ans[i] === undefined ? 'na' : 'no'}">${right(i) ? '맞았어요' : (M.ans[i] === undefined ? '답을 고르지 않았어요. ' : '') + '정답은 ' + (M.perm[i].indexOf(0) + 1) + '번이에요'}</p>${expl(Q[id])}<p><a href="#u-${Q[id].u}">${esc(UN[Q[id].u].t)} 이론 보기</a></p></div>` : ''}</div>`).join('')}</div>
+<aside class="omr sheet" id="sheet"><header>답안지<span id="clk" role="timer">${done ? tot + ' / 80' : mm(M.left)}</span></header>${done ? '' : '<button class="b p" id="sb" style="width:100%">제출하고 채점하기</button>'}<p class="s lg" id="lf">${done ? [['ok', '맞음'], ['no', '틀림'], ['na', '안 고름']].map(([c, t]) => `<span><i class="${c}"></i>${t}</span>`).join('') : ''}</p>
 ${[0, 1, 2, 3].map(s => `<section><h3>${s + 1}과목 ${SUBJ[s + 1]}<span id="sn${s}"></span></h3><div class="cells">${Array.from({length: 20}, (_, j) => `<button data-go="${s * 20 + j}"></button>`).join('')}</div></section>`).join('')}</aside></div><button class="b p" id="osheet">답안지</button></div>`;
   $('osheet').onclick = () => { const o = $('sheet').classList.toggle('open'); $('osheet').textContent = o ? '닫기' : '답안지'; };
   // 답안지 칸: 문항 번호와 고른 답
   const cell = i => {
     const b = app.querySelector(`[data-go="${i}"]`), a = M.ans[i], r = done && right(i);
-    b.className = done ? r ? 'ok' : 'no' : a === undefined ? '' : 'on';
+    b.className = done ? r ? 'ok' : a === undefined ? 'na' : 'no' : a === undefined ? '' : 'on';
     b.innerHTML = `<small>${i + 1}</small><b>${a === undefined ? '-' : a + 1}</b>`;
-    b.setAttribute('aria-label', `${i + 1}번, ${a === undefined ? '답 안 고름' : '답 ' + (a + 1)}${done ? r ? ', 맞음' : ', 틀림' : ''}. 문제로 가기`);
+    b.setAttribute('aria-label', `${i + 1}번, ${a === undefined ? '답 안 고름' : '답 ' + (a + 1)}${done ? r ? ', 맞음' : a === undefined ? '' : ', 틀림' : ''}. 문제로 가기`);
   };
   const cnts = () => [0, 1, 2, 3].forEach(s => { $('sn' + s).textContent = done ? T[s] + ' / 20 정답' : M.ids.filter((_, i) => (i / 20 | 0) === s && M.ans[i] !== undefined).length + ' / 20'; });
   M.ids.forEach((_, i) => cell(i)); cnts();
