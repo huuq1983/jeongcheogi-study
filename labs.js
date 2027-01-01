@@ -3,7 +3,7 @@
 {
 const LABS = [
   {id: 'jeongcheogi-study', n: '정처기랩', t: '정보처리기사 필기', d: '소프트웨어 개발부터 보안까지 4과목', c: ['#6b4729', '#b8793f'], open: true},
-  {id: 'adsp-study', n: 'ADsP랩', t: '데이터분석 준전문가', d: '데이터 분석을 처음 배울 때 좋은 시험', c: ['#3f7f4d', '#79bb7e'], open: false},
+  {id: 'adsp-study', n: 'ADsP랩', t: '데이터분석 준전문가', d: '데이터 분석을 처음 배울 때 좋은 시험', c: ['#3f7f4d', '#79bb7e'], open: true},
   {id: 'bigdata-study', n: '빅분기랩', t: '빅데이터분석기사 필기', d: 'ADsP 다음 단계로 이어지는 기사 시험', c: ['#2f6390', '#6fa6d2'], open: false},
   {id: 'linux-study', n: '리눅스랩', t: '리눅스마스터 1급', d: '명령어와 서버 관리를 배우는 시험', c: ['#65509a', '#a48fd8'], open: false}
 ];
