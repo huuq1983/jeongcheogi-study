@@ -40,45 +40,49 @@ const ask = (t, yes, f) => { $('dlgt').textContent = t; $('dyes').textContent = 
 
 // 학습계획: 한 주는 5일. 1~4일차에 이론을 읽고 5일차에 문제 풀이와 오답 복습을 해요.
 // 하루 = {w: 주, k: 할 일(단원 번호나 할 일 이름), t: 제목, d: 설명, l: 링크}. 할 일을 마친 비율만큼 동그라미가 차요.
+// 하루 시간(h)은 한곳에서 정하고, 위쪽 설명도 이 값으로 만들어요
+const hr = h => (h | 0) + '시간' + (h % 1 ? ' 30분' : '');
 const plan = (weeks, last) => {
   const D = [];
   weeks.forEach(([days, quiz], i) => {
-    days.forEach(ids => D.push({w: i + 1, k: ids, t: ids.map(x => UN[x].t).join(', '), d: `이론 ${ids.length}단원을 읽고 단원 문제 ${ids.length * 4}개를 풀어요. 약 ${ids.length}시간`, l: ids.map(x => ['#u-' + x, UN[x].t])}));
-    D.push({w: i + 1, k: quiz.flatMap(s => ['q' + s, 'n' + s]), t: quiz.join('·') + '과목 문제 풀고 오답 복습하기', d: `과목 문제를 섞어서 풀고, 틀린 문제와 찍은 문제를 다시 봐요. 약 ${quiz.length > 1 ? 2 : 1}시간 30분`, l: [...quiz.map(s => ['#quiz-s' + s, s + '과목 퀴즈']), ['#notes', '오답노트']]});
+    days.forEach(ids => D.push({w: i + 1, k: ids, h: ids.length, th: 1, t: ids.map(x => UN[x].t).join(', '), d: `이론 ${ids.length}단원을 읽고 단원 문제 ${ids.length * 4}개를 풀어요.`, l: ids.map(x => ['#u-' + x, UN[x].t])}));
+    D.push({w: i + 1, k: quiz.flatMap(s => ['q' + s, 'n' + s]), h: quiz.length > 1 ? 2.5 : 1.5, t: quiz.join('·') + '과목 문제 풀고 오답 복습하기', d: '과목 문제를 섞어서 풀고, 틀린 문제와 찍은 문제를 다시 봐요.', l: [...quiz.map(s => ['#quiz-s' + s, s + '과목 퀴즈']), ['#notes', '오답노트']]});
   });
-  last.forEach(([w, k, t, d, ...l]) => D.push({w, k: k.split(' '), t, d, l}));
+  last.forEach(([w, k, h, t, d, ...l]) => D.push({w, k: k.split(' '), h, t, d, l}));
   return D;
 };
+const span = L => { const a = Math.min(...L), b = Math.max(...L); return a === b ? hr(a) : (a % 1 ? hr(a) : a) + '~' + hr(b); };
+const how = D => `이론을 읽는 날은 ${span(D.filter(d => d.th).map(d => d.h))}, 나머지 날은 ${span(D.filter(d => !d.th).map(d => d.h))}쯤으로 잡았어요.`;
 const range = (s, a, b) => Array.from({length: b - a + 1}, (_, i) => s + '-' + (a + i));
 const MK = ['#mock', '모의고사'], NT = ['#notes', '오답노트'], qz = s => ['#quiz-s' + s, s + '과목 퀴즈'], cr = s => ['#cram-' + s, s + '과목 정리'];
 const PLANS = {
   6: {
     W: ['', '1과목 소프트웨어 개발', '2과목 데이터베이스 구축', '3과목 프로그래밍 언어 활용', '4과목 정보시스템 구축관리', '모의고사와 약점', '마무리'],
-    how: '4주 동안 이론을 읽고, 5주에 모의고사로 약점을 찾고, 6주에 정리해요. 이론을 읽는 날은 2~3시간쯤, 나머지 날은 1~2시간쯤으로 잡았어요.',
+    how: '4주 동안 이론을 읽고, 5주에 모의고사로 약점을 찾고, 6주에 정리해요.',
     D: plan([1, 2, 3, 4].map(s => [[range(s, 1, 3), range(s, 4, 6), range(s, 7, 8), range(s, 9, 10)], [s]]), [
-      [5, 'm1', '모의고사 1회', '실제 시험처럼 120분을 재고 80문항을 풀어요.', MK],
-      [5, 'n5 w12', '1회 오답 정리와 1·2과목 약점 보기', '틀린 문제의 단원을 다시 읽고, 정답률이 낮은 단원부터 풀어요.', NT, qz(1), qz(2)],
-      [5, 'w34', '3·4과목 약점 보기', '코드와 계산 문제는 손으로 따라가요.', qz(3), qz(4)],
-      [5, 'm2', '모의고사 2회', '1회와 겹치지 않는 80문항이에요.', MK],
-      [5, 'n6', '2회 오답 정리', '1회와 2회에서 모두 약했던 과목을 찾아요.', NT],
-      [6, 'mr', '무작위 모의고사', '전체 문제에서 과목마다 20문항을 새로 뽑아요.', MK],
-      [6, 'c1 c2', '1·2과목 빠른 복습', '단원마다 한 줄 요약과 함정만 읽어요. 정규화, 트랜잭션, SQL을 먼저 봐요.', cr(1), cr(2)],
-      [6, 'c3 c4', '3·4과목 빠른 복습', '코드 문제를 손으로 다시 풀고, 신기술과 공격 이름을 핵심 낱말로 봐요.', cr(3), cr(4)],
-      [6, 'nx', '남은 오답 비우기', '오답노트에 남은 문제를 모두 풀어요.', NT],
-      [6, 'cx', '시험 직전 정리', '새 문제는 풀지 않고 정리만 읽고 일찍 자요.', ['#cram', '시험 직전 정리']]])
+      [5, 'm1', 2, '모의고사 1회', '실제 시험처럼 120분을 재고 80문항을 풀어요.', MK],
+      [5, 'n5 w12', 2, '1회 오답 정리와 1·2과목 약점 보기', '틀린 문제의 단원을 다시 읽고, 정답률이 낮은 단원부터 풀어요.', NT, qz(1), qz(2)],
+      [5, 'w34', 1.5, '3·4과목 약점 보기', '코드와 계산 문제는 손으로 따라가요.', qz(3), qz(4)],
+      [5, 'm2', 2, '모의고사 2회', '1회와 겹치지 않는 80문항이에요.', MK],
+      [5, 'n6', 1.5, '2회 오답 정리', '1회와 2회에서 모두 약했던 과목을 찾아요.', NT],
+      [6, 'mr', 2, '무작위 모의고사', '전체 문제에서 과목마다 20문항을 새로 뽑아요.', MK],
+      [6, 'c1 c2', 1.5, '1·2과목 빠른 복습', '단원마다 한 줄 요약과 함정만 읽어요. 정규화, 트랜잭션, SQL을 먼저 봐요.', cr(1), cr(2)],
+      [6, 'c3 c4', 1.5, '3·4과목 빠른 복습', '코드 문제를 손으로 다시 풀고, 신기술과 공격 이름을 핵심 낱말로 봐요.', cr(3), cr(4)],
+      [6, 'nx', 1.5, '남은 오답 비우기', '오답노트에 남은 문제를 모두 풀어요.', NT],
+      [6, 'cx', 1, '시험 직전 정리', '새 문제는 풀지 않고 정리만 읽고 일찍 자요.', ['#cram', '시험 직전 정리']]])
   },
   4: {
     W: ['', '1과목과 2과목 앞부분', '2과목과 3과목 앞부분', '3과목 뒷부분과 4과목', '모의고사와 마무리'],
-    how: '3주 동안 이론을 읽고, 4주에 모의고사로 약점을 찾아 정리해요. 이론을 읽는 날은 3~4시간쯤, 나머지 날은 2~3시간쯤으로 잡았어요.',
+    how: '3주 동안 이론을 읽고, 4주에 모의고사로 약점을 찾아 정리해요.',
     D: plan([
       [[range(1, 1, 3), range(1, 4, 6), range(1, 7, 10), range(2, 1, 3)], [1]],
       [[range(2, 4, 6), range(2, 7, 10), range(3, 1, 3), range(3, 4, 6)], [2]],
       [[range(3, 7, 10), range(4, 1, 3), range(4, 4, 6), range(4, 7, 10)], [3, 4]]], [
-      [4, 'm1 n5', '모의고사 1회와 오답 정리', '실제 시험처럼 120분을 재고 80문항을 푼 다음, 틀린 문제를 다시 봐요.', MK, NT],
-      [4, 'w12 w34', '과목별 약점 보기', '정답률이 낮은 과목부터 풀어요. 코드와 계산 문제는 손으로 따라가요.', qz(1), qz(2), qz(3), qz(4)],
-      [4, 'm2 n6', '모의고사 2회와 오답 정리', '1회와 겹치지 않는 80문항이에요. 두 번 모두 약했던 과목을 찾아요.', MK, NT],
-      [4, 'nx c1 c2 c3 c4', '남은 오답 비우고 빠른 복습', '오답노트를 비우고, 과목마다 한 줄 요약과 함정을 읽어요.', NT, cr(1), cr(2), cr(3), cr(4)],
-      [4, 'cx', '시험 직전 정리', '새 문제는 풀지 않고 정리만 읽고 일찍 자요.', ['#cram', '시험 직전 정리']]])
+      [4, 'm1 n5', 3, '모의고사 1회와 오답 정리', '실제 시험처럼 120분을 재고 80문항을 푼 다음, 틀린 문제를 다시 봐요.', MK, NT],
+      [4, 'w12 w34', 2.5, '과목별 약점 보기', '정답률이 낮은 과목부터 풀어요. 코드와 계산 문제는 손으로 따라가요.', qz(1), qz(2), qz(3), qz(4)],
+      [4, 'm2 n6', 3, '모의고사 2회와 오답 정리', '1회와 겹치지 않는 80문항이에요. 두 번 모두 약했던 과목을 찾아요.', MK, NT],
+      [4, 'nx c1 c2 c3 c4', 2.5, '남은 오답 비우고 빠른 복습', '오답노트를 비우고, 과목마다 한 줄 요약과 함정을 읽어요.', NT, cr(1), cr(2), cr(3), cr(4)],
+      [4, 'cx', 1.5, '시험 직전 정리', '새 문제는 풀지 않고 정리만 읽고 일찍 자요.', ['#cram', '시험 직전 정리']]])
   }
 };
 const isU = k => k in UN, has = k => !!(isU(k) ? S.read[k] : S.done[k]);
@@ -91,7 +95,7 @@ const bub = d => { const n = got(d), t = d.k.length; return {c: n === t ? ' on' 
 const setDay = (d, v) => d.k.forEach(k => { const o = isU(k) ? S.read : S.done; v ? o[k] = 1 : delete o[k]; });
 // 4주와 6주 고르기: 고르면 홈페이지 전체의 계획이 바뀌어요
 const pick = () => `<div class="pick" role="group" aria-label="학습 기간 고르기">${[4, 6].map(n => `<button data-p="${n}" aria-pressed="${S.wk === n}">${n}주 완성</button>`).join('')}</div>`;
-const onPick = f => app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { S.wk = +b.dataset.p; save(); f(); app.querySelector(`[data-p="${S.wk}"]`).focus(); });
+const onPick = f => app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { S.wk = +b.dataset.p; seen = 0; save(); f(); app.querySelector(`[data-p="${S.wk}"]`).focus(); });
 
 const block = ([k, a, ...r], i) => k === 's' ? `<h2 class="sec" id="s${i}">${fm(a)}</h2>` : k === 'q' ? `<details class="chk"><summary>${fm(a)}</summary><p>${fm(r[0])}</p></details>` : k === 'h' ? `<h3>${fm(a)}</h3>` : k === 'p' ? `<p>${fm(a)}</p>` : k === 'c' ? `<pre>${esc(a)}</pre>`
   : k === 'l' ? `<ul>${a.map(x => `<li>${fm(x)}</li>`).join('')}</ul>`
@@ -147,7 +151,7 @@ const expand = (root, us) => {
   });
 };
 
-let timer = 0;
+let timer = 0, seen = 0; // seen: 학습계획에서 마지막으로 보던 주
 const V = {};
 V.home = () => {
   const D = days(), n = nextDay(), d = D[n - 1], A = Object.values(S.a), tn = A.reduce((x, a) => x + a.n, 0), tk = A.reduce((x, a) => x + a.ok, 0), dc = D.filter(full).length;
@@ -186,7 +190,7 @@ function calendar() {
     pop.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { m += +b.dataset.s; draw(); (pop.querySelector(`[data-s="${b.dataset.s}"]:enabled`) || pop.querySelector('[data-s]:enabled')).focus(); });
     pop.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { S.exam = b.dataset.v; save(); V.home(); $('exam').focus({preventScroll: true}); });
   };
-  const open = v => { clearTimeout(wait); if (v && pop.hidden) draw(); pop.hidden = !v; btn.setAttribute('aria-expanded', v); };
+  const open = v => { clearTimeout(wait); if (v && pop.hidden) draw(); pop.hidden = !v; if (v) pop.classList.toggle('dn', btn.getBoundingClientRect().top - pop.offsetHeight - 8 < document.querySelector('.top').getBoundingClientRect().bottom); btn.setAttribute('aria-expanded', v); };
   btn.onclick = () => open(true);
   box.onpointerenter = e => { if (e.pointerType === 'mouse') open(true); };
   box.onpointerleave = e => { if (e.pointerType === 'mouse') wait = setTimeout(() => open(false), 300); };
@@ -196,14 +200,14 @@ function calendar() {
 }
 V.plan = w => {
   const D = days(), P = PLANS[S.wk], N = range(0, 1, S.wk).map((_, i) => i + 1);
-  w = N.includes(+w) ? +w : D[nextDay() - 1].w;
-  app.innerHTML = `<div class="in page pg"><h1>학습계획(${S.wk}주)</h1>${pick()}<p>하루를 마치면 번호를 눌러 칸을 채우세요. ${P.how}</p><p class="tip">단원을 다 읽고 다음 단원으로 넘어가면 동그라미가 읽은 만큼 저절로 차올라요. 한 주는 5일이고, 남은 이틀은 쉬거나 밀린 공부를 해요.</p>
+  w = seen = N.includes(+w) ? +w : seen || D[nextDay() - 1].w;
+  app.innerHTML = `<div class="in page pg"><h1>학습계획(${S.wk}주)</h1>${pick()}<p>하루를 마치면 번호를 눌러 칸을 채우세요. ${P.how} ${how(D)}</p><p class="tip">단원을 다 읽고 다음 단원으로 넘어가면 동그라미가 읽은 만큼 저절로 차올라요. 한 주는 5일이고, 남은 이틀은 쉬거나 밀린 공부를 해요.</p>
 <div class="wk">${N.map(i => { const x = D.filter(d => d.w === i); return `<button class="chip" data-w="${i}" aria-pressed="${i === w}">${i}주 (${x.filter(full).length}/${x.length})</button>`; }).join('')}</div><h2>${w}주: ${P.W[w]}</h2>
-${D.map((d, i) => { if (d.w !== w) return ''; const b = bub(d); return `<div class="day"><button class="bub${b.c}"${b.s} data-d="${i}" aria-pressed="${full(d)}" aria-label="${i + 1}일차 완료 표시, ${b.a}">${i + 1}</button><div><h3>${esc(d.t)}</h3><p class="s">${esc(d.d)}</p><div class="row">${d.l.map(l => { const r = S.read[l[0].slice(3)] && l[0].startsWith('#u-'); return `<a href="${l[0]}"${r ? ' class="rd"' : ''}>${esc(l[1])}${r ? ' <span class="s">읽음</span>' : ''}</a>`; }).join('')}</div></div></div>`; }).join('')}
+${D.map((d, i) => { if (d.w !== w) return ''; const b = bub(d); return `<div class="day"><button class="bub${b.c}"${b.s} data-d="${i}" aria-pressed="${full(d)}" aria-label="${i + 1}일차 완료 표시, ${b.a}">${i + 1}</button><div><h3>${esc(d.t)}</h3><p class="s">${esc(d.d)} 약 ${hr(d.h)}</p><div class="row">${d.l.map(l => { const r = S.read[l[0].slice(3)] && l[0].startsWith('#u-'); return `<a href="${l[0]}"${r ? ' class="rd"' : ''}>${esc(l[1])}${r ? ' <span class="s">읽음</span>' : ''}</a>`; }).join('')}</div></div></div>`; }).join('')}
 <details><summary>다른 기기로 기록 옮기기</summary><p>기록은 이 브라우저에만 저장돼요. 아래 코드를 복사해 다른 기기의 같은 칸에 붙여 넣고 불러오세요.</p><textarea id="bk" aria-label="기록 코드"></textarea><div class="row"><button class="b" id="mk">내 기록 코드 만들기</button><button class="b" id="ld">붙여 넣은 기록 불러오기</button></div><p class="s" id="bm" role="status"></p></details></div>`;
   document.title = `학습계획(${S.wk}주) | 정처기랩`;
-  onPick(() => V.plan());
-  app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => V.plan(b.dataset.w));
+  onPick(() => { history.replaceState(null, '', '#plan'); V.plan(); });
+  app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { history.replaceState(null, '', '#plan-' + b.dataset.w); V.plan(b.dataset.w); app.querySelector(`[data-w="${b.dataset.w}"]`).focus(); });
   app.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const k = b.dataset.d; setDay(D[k], !full(D[k])); save(); V.plan(w); app.querySelector(`[data-d="${k}"]`).focus(); });
   $('mk').onclick = async () => { $('bk').value = JSON.stringify({...S, mock: null}); $('bk').select(); try { await navigator.clipboard.writeText($('bk').value); $('bm').textContent = '코드를 복사했어요.'; } catch { $('bm').textContent = '코드를 만들었어요. 직접 복사하세요.'; } };
   $('ld').onclick = () => { let o; try { o = JSON.parse($('bk').value); if (!o || !o.done || !o.a) throw 0; } catch { $('bm').textContent = '기록 코드가 아니에요. 처음부터 끝까지 복사했는지 확인하세요.'; return; } ask('지금 기록을 지우고 붙여 넣은 기록으로 바꿀까요?', '바꾸기', () => { S = clean(o); save(); V.plan(); $('bm').textContent = '기록을 불러왔어요.'; }); };
@@ -264,10 +268,11 @@ V.quiz = f => {
   app.innerHTML = `<div class="in page pg col"><h1>${f === 'notes' ? '오답 다시 풀기' : '랜덤 퀴즈'}</h1><div class="wk">${[['', '전체'], ['s1', '1과목'], ['s2', '2과목'], ['s3', '3과목'], ['s4', '4과목'], ['notes', '오답만']].map(([k, t]) => `<a class="chip" style="text-decoration:none;line-height:30px${(f || '') === k ? '' : ';color:inherit'}" href="#quiz${k && '-' + k}" ${(f || '') === k ? 'aria-current="true"' : ''}>${t}</a>`).join('')}</div><p class="s" id="qs"></p><div class="q" id="qc"></div></div>`;
   app.querySelector('.chip[aria-current]')?.setAttribute('aria-pressed', 'true');
   if (!list.length) { $('qc').innerHTML = '<p>오답노트가 비어 있어요. 퀴즈나 모의고사를 먼저 풀어 보세요.</p><a class="b p" href="#quiz">랜덤 퀴즈 풀기</a>'; return; }
+  const stat = () => { $('qs').textContent = `${i + 1} / ${list.length}번째 문제, 지금까지 ${did}개 풀어 ${ok}개 정답`; };
   const go = () => {
     if (i >= list.length) { $('qs').textContent = ''; $('qc').innerHTML = `<h2>${list.length}문제를 모두 봤어요</h2><p>${did}문제를 풀어 ${ok}문제를 맞혔어요. 틀린 문제는 오답노트에 있어요.</p><div class="row"><a class="b p" href="#notes">오답노트 보기</a><button class="b" id="ag">다시 섞어서 풀기</button></div>`; $('ag').onclick = () => V.quiz(f); return; }
-    $('qs').textContent = `${i + 1} / ${list.length}번째 문제, 지금까지 ${did}개 풀어 ${ok}개 정답`;
-    card($('qc'), list[i], list[i].s + '과목', r => { ok += r; did++; }, `<button class="b p" data-nx>${i + 1 < list.length ? '다음 문제' : '결과 보기'}</button>`);
+    stat();
+    card($('qc'), list[i], list[i].s + '과목', r => { ok += r; did++; stat(); }, `<button class="b p" data-nx>${i + 1 < list.length ? '다음 문제' : '결과 보기'}</button>`);
   };
   $('qc').onclick = e => { if (e.target.closest('[data-nx]')) { i++; go(); scrollTo(0, 0); app.focus({preventScroll: true}); } }; go();
 };
