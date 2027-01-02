@@ -104,7 +104,7 @@ code{font-family:Consolas,"D2Coding",Menlo,monospace;background:var(--pale);padd
 .read p,.read li{line-height:1.8}
 /* 문제 */
 .q{padding:24px 0;border-top:1px solid var(--line);scroll-margin-top:80px}
-.q .t{font-weight:700;font-size:18px;line-height:1.6;margin-bottom:12px;max-width:none}.q .t em{font-style:normal;color:var(--main);margin-right:8px}
+.q .t{font-weight:700;font-size:18px;line-height:1.6;margin-bottom:12px;max-width:none}.q .t em{display:block;font-size:15px;font-style:normal;color:var(--main);margin-bottom:2px}
 .o{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0;min-height:48px}
 .o:hover:not(:disabled){border-color:var(--main)}.o:disabled{cursor:default}
 .o i{width:22px;height:30px;border-radius:50%;border:1.5px solid var(--main);color:var(--main);font:500 13px/27px "IBM Plex Sans KR",sans-serif;text-align:center}
