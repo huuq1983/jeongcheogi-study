@@ -149,3 +149,14 @@ html{scroll-padding-top:110px}.q{scroll-margin-top:110px}
 .kw{margin:14px 0;padding-top:12px;border-top:1px solid var(--line)}
 .q>.words{margin:0 0 14px}
 #wd h2,#ul h2{margin-top:26px}
+.links{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:20px 56px;align-items:start}
+.res{min-width:0}.resh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin-bottom:6px}.res h2{font-size:18px;margin:0}
+.flow{overflow-x:auto;scrollbar-width:none;margin-top:14px}.flow::-webkit-scrollbar{display:none}
+.flow ul{display:flex;width:max-content;list-style:none;margin:0;padding:0}.flow li{margin:0 12px 0 0;flex:none}
+.flow a{display:block;height:100%;margin:0;padding:10px 16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;text-decoration:none}
+.flow a:focus-visible{outline-offset:-3px}.flow a:hover b{text-decoration:underline}
+.flow small,.flow b,.flow span{display:block;line-height:1.55}.flow small,.flow span{font-size:13px;color:var(--sub)}
+.flow.all{overflow:visible}.flow.all ul{display:grid;width:auto;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.flow.all li{margin:0}.flow.all .dup{display:none}
+#flowb{position:relative;min-height:24px;padding:0 8px;border:1px solid var(--main);border-radius:12px;background:var(--card);color:var(--main);font-size:12px;font-weight:700;line-height:1.5}#flowb::after{content:"";position:absolute;inset:-8px}#flowb[hidden]{display:none}#flowb i{font-style:normal}
+@media(max-width:860px){.links{grid-template-columns:minmax(0,1fr)}}
+.links>.labs{grid-column:1/-1;margin:0;padding-top:14px;border-top:1px solid var(--line)}
